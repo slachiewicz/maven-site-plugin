@@ -93,7 +93,7 @@ mvn site:stage
 
 **Note:** A site must be generated first before executing `site:stage`.
 
-`site:stage` works out where each module goes in the staged site from the site URLs in `<distributionManagement>`, so the project, or a parent it inherits from, needs a `<site>` element with both an `<id>` and a `<url>`, even though nothing is deployed there. A project that publishes its site some other way, for example with the [Maven SCM Publish Plugin](/plugins/maven-scm-publish-plugin/), can use any URL:
+A single-project build without a site URL stages directly in the staging directory unless `topSiteURL` is set. In a multi-project build, `site:stage` works out where each module goes in the staged site from the site URLs in `<distributionManagement>`, so the project, or a parent it inherits from, needs a `<site>` element with both an `<id>` and a `<url>`, even though nothing is deployed there. A project that publishes its site some other way, for example with the [Maven SCM Publish Plugin](/plugins/maven-scm-publish-plugin/), can use any URL:
 
 ```xml
 <distributionManagement>
@@ -111,6 +111,8 @@ mvn site:stage -DstagingDirectory=C:\fullsite
 ```
 
 **Note:** `stagingDirectory` cannot be dynamic, i.e. `stagingDirectory=${basedir}\fullsite`
+
+Symbolic links in the generated site are staged as copies of the files they point to, and a broken link fails the build. With `-Dmaven.site.preserveSymbolicLinks=true`, relative links within the site stay links, and links that cannot be kept are left out with a warning.
 
 To stage a site and deploy it, execute the [`site:stage-deploy`](./stage-deploy-mojo.html) goal from your project with the required parameters. The `site:stage-deploy` goal will use the value of `distributionManagement.site.id` as default id to lookup the server section in your `settings.xml`; unless this is not defined, then the String `stagingSite` will be used as id. So if you need to add your username or password separately for stage-deploy in `settings.xml`, you should use `<id>stagingSite</id>` for that `<server>` section. See the [Guide to Deployment and Security Settings](/guides/mini/guide-deployment-security-settings.html) for more information on this.
 
